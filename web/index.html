@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BTDS — Behavioral Threat Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/dashboard.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════  TOP NAV  ═══════════════════════ -->
+<nav class="topbar">
+  <div class="brand">
+    <span class="brand-icon">◈</span>
+    <span class="brand-name">BTDS</span>
+    <span class="brand-sub">Behavioral Threat Detection System</span>
+  </div>
+  <div class="nav-status">
+    <span id="sys-badge" class="badge badge--offline">● OFFLINE</span>
+    <span id="demo-badge" class="badge badge--demo hidden">DEMO</span>
+    <span id="fps-display" class="mono">-- FPS</span>
+  </div>
+  <div class="nav-actions">
+    <button id="btn-start" class="btn btn--primary" onclick="App.start()">▶ Start System</button>
+    <button id="btn-stop"  class="btn btn--danger hidden" onclick="App.stop()">■ Stop System</button>
+    <button class="btn btn--ghost" onclick="UI.openEmailModal()">⚙ Email Config</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════  MAIN GRID  ═══════════════════════ -->
+<main class="layout">
+
+  <!-- LEFT SIDEBAR: metrics -->
+  <aside class="sidebar">
+    <section class="card">
+      <h3 class="card-title">LIVE METRICS</h3>
+      <div class="metric-grid">
+        <div class="metric">
+          <div id="m-persons" class="metric-val">0</div>
+          <div class="metric-lbl">Persons</div>
+        </div>
+        <div class="metric">
+          <div id="m-threats" class="metric-val metric-val--warn">0</div>
+          <div class="metric-lbl">Threats</div>
+        </div>
+        <div class="metric">
+          <div id="m-intrusions" class="metric-val metric-val--crit">0</div>
+          <div class="metric-lbl">Intrusions</div>
+        </div>
+        <div class="metric">
+          <div id="m-alerts" class="metric-val">0</div>
+          <div class="metric-lbl">Alerts Total</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 class="card-title">SYSTEM INFO</h3>
+      <ul class="info-list">
+        <li><span>Status</span>   <span id="si-status" class="mono">OFFLINE</span></li>
+        <li><span>Mode</span>     <span id="si-mode"   class="mono">—</span></li>
+        <li><span>FPS</span>      <span id="si-fps"    class="mono">—</span></li>
+        <li><span>Uptime</span>   <span id="si-uptime" class="mono">—</span></li>
+        <li><span>Frames</span>   <span id="si-frames" class="mono">—</span></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h3 class="card-title">THREAT LEGEND</h3>
+      <ul class="legend">
+        <li><span class="dot dot--crit"></span>CRITICAL — Intrusion / Fallen</li>
+        <li><span class="dot dot--high"></span>HIGH — Aggression / Running</li>
+        <li><span class="dot dot--med"></span>MEDIUM — Crowd / Abandoned</li>
+        <li><span class="dot dot--safe"></span>SAFE — Normal activity</li>
+      </ul>
+    </section>
+  </aside>
+
+  <!-- CENTER: video + alerts -->
+  <section class="center">
+    <div class="video-wrapper">
+      <div class="video-overlay-label">LIVE FEED</div>
+      <canvas id="video-feed" style="width: 100%; height: 100%; background: #000;"></canvas>
+      <div id="video-offline" class="video-offline hidden">
+        <span class="offline-icon">◎</span>
+        <p>Stream offline</p>
+        <p class="sub">Start the system to begin monitoring</p>
+      </div>
+    </div>
+
+    <!-- Alert table -->
+    <div class="card mt-16">
+      <div class="card-header">
+        <h3 class="card-title">RECENT ALERTS</h3>
+        <button class="btn btn--ghost btn--sm" onclick="App.clearAlerts()">✕ Clear</button>
+      </div>
+      <div class="table-wrap">
+        <table id="alert-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Type</th>
+              <th>Person ID</th>
+              <th>Severity</th>
+            </tr>
+          </thead>
+          <tbody id="alert-body">
+            <tr class="empty-row">
+              <td colspan="4">No alerts yet — system monitoring will begin once started.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT SIDEBAR: activity log -->
+  <aside class="sidebar sidebar--right">
+    <section class="card fill">
+      <div class="card-header">
+        <h3 class="card-title">ACTIVITY LOG</h3>
+        <button class="btn btn--ghost btn--sm" onclick="Log.clear()">✕</button>
+      </div>
+      <ul id="activity-log" class="log-list"></ul>
+    </section>
+  </aside>
+
+</main>
+
+<!-- ═══════════════════════  EMAIL MODAL  ═══════════════════════ -->
+<div id="email-modal" class="modal-overlay hidden" onclick="if(event.target===this)UI.closeEmailModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Email Alert Configuration</h2>
+      <button class="modal-close" onclick="UI.closeEmailModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <label>Sender Gmail Address
+        <input id="inp-sender" type="email" placeholder="you@gmail.com" />
+      </label>
+      <label>Gmail App Password <span class="hint">(not your real password)</span>
+        <input id="inp-password" type="password" placeholder="xxxx xxxx xxxx xxxx" />
+      </label>
+      <label>Recipient Emails <span class="hint">(comma-separated)</span>
+        <input id="inp-recipients" type="text" placeholder="admin@company.com, sec@company.com" />
+      </label>
+      <div class="form-row">
+        <label style="flex:1">Risk Threshold
+          <input id="inp-threshold" type="number" min="0" max="1" step="0.05" value="0.6" />
+        </label>
+        <label style="flex:1">Cooldown (min)
+          <input id="inp-cooldown" type="number" min="1" max="60" value="5" />
+        </label>
+      </div>
+      <div class="hint-box">
+        <strong>How to get a Gmail App Password:</strong><br/>
+        1. Enable 2-Factor Auth at myaccount.google.com<br/>
+        2. Go to myaccount.google.com/apppasswords<br/>
+        3. Generate a password for "Mail"<br/>
+        4. Paste the 16-character code above
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn--ghost" onclick="UI.closeEmailModal()">Cancel</button>
+      <button class="btn btn--ghost" onclick="App.testEmail()">📧 Send Test</button>
+      <button class="btn btn--primary" onclick="App.saveEmailConfig()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════  TOAST  ═══════════════════════ -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# BTDS — Python Dependencies
+
+# ── Web Framework ─────────────────────────────────────────────
+flask>=2.3.0
+flask-cors>=4.0.0
+gunicorn>=21.0.0
+
+# ── Environment ───────────────────────────────────────────────
+python-dotenv>=1.0.0
+
+# ── Configuration ─────────────────────────────────────────────
+pyyaml>=6.0
+
+# ── Computer Vision ───────────────────────────────────────────
+opencv-python>=4.8.0
+opencv-contrib-python>=4.8.0
+numpy>=1.24.0
+
+# ── AI / ML ───────────────────────────────────────────────────
+ultralytics>=8.0.0
+torch>=2.0.0
+torchvision>=0.15.0
+
+# ── Image Processing ──────────────────────────────────────────
+Pillow>=10.0.0
+
+# ── Utilities ─────────────────────────────────────────────────
+scipy>=1.11.0
+imutils>=0.5.4
+requests>=2.31.0
+tqdm>=4.65.0
+matplotlib>=3.7.0

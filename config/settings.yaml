@@ -1,0 +1,36 @@
+# BTDS — Configuration File
+# Edit camera URL and detection thresholds here.
+
+camera:
+  stream_url: 1                    # 1 = Camo Studio (phone camera) | 0 = built-in webcam
+  frame_width: 960
+  frame_height: 540
+  reconnect_attempts: 3
+  reconnect_delay: 2               # seconds between reconnect attempts
+
+detection:
+  model_path: "models/yolov8s-pose.pt"
+  confidence_threshold: 0.45
+  nms_threshold: 0.45
+  motion_sensitivity: 500          # lower = more sensitive
+  enable_motion: true
+  enable_pose: true
+  enable_intrusion: false          # set true and define zones below
+  enable_abandoned_object: false
+
+  # Intrusion zones (only used if enable_intrusion: true)
+  # Format: [[x1,y1,x2,y2], ...] in pixel coordinates
+  intrusion_zones: []
+
+alerts:
+  log_path: "logs/btds.log"
+  email_risk_threshold: 0.60       # minimum risk score to trigger email
+  email_cooldown_minutes: 5        # minimum gap between emails
+  email_high_risk_threshold: 0.80  # threshold for screenshot attachment
+
+display:
+  window_title: "BTDS Monitor"
+  show_fps: true
+  show_hud: true
+  resize_width: 960
+  resize_height: 540
