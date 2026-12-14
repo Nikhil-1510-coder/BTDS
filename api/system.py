@@ -79,7 +79,15 @@ def stop():
         return jsonify({"success": True, "message": "System stopped."}), 200
     except Exception as exc:
         logger.exception("Failed to stop system.")
-        return jsonify({"success": False, "message": str(exc)}), 500
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "message": "Failed to stop system due to an internal error.",
+                }
+            ),
+            500,
+        )
 
 
 @system_bp.route("/status", methods=["GET"])
