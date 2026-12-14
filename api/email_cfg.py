@@ -47,9 +47,9 @@ def update_config():
             mgr.reload_from_env()
 
         return jsonify({"success": True, "message": "Email configuration updated."}), 200
-    except Exception as exc:
+    except Exception:
         logger.exception("Error updating email config.")
-        return jsonify({"success": False, "message": str(exc)}), 500
+        return jsonify({"success": False, "message": "Failed to update email configuration."}), 500
 
 
 @email_bp.route("/test", methods=["POST"])
@@ -73,6 +73,6 @@ def test_email():
         if ok:
             return jsonify({"success": True, "message": "Test email sent successfully."}), 200
         return jsonify({"success": False, "message": "Email send failed - check credentials."}), 500
-    except Exception as exc:
+    except Exception:
         logger.exception("Error sending test email.")
-        return jsonify({"success": False, "message": str(exc)}), 500
+        return jsonify({"success": False, "message": "Failed to send test email."}), 500
