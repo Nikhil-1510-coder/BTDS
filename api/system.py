@@ -61,8 +61,7 @@ def start():
         return jsonify(
             {
                 "success": False,
-                "message": str(exc),
-                "error_type": type(exc).__name__,
+                "message": "Failed to start system due to an internal error.",
             }
         ), 500
 
